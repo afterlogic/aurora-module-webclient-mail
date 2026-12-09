@@ -158,6 +158,7 @@ function isTemplatePartVisible(part: string, filter: MailFilter): boolean {
       </div>
       <div v-if="!isLoading" class="buttons">
         <span class="button addlink" data-test-id="settings-mail-filter-add" @click="addFilter()">{{ t('MAILWEBCLIENT/ACTION_ADD_FILTER') }}</span>
+        {{ ' ' }}
         <span v-if="!isSaving" class="button" data-test-id="settings-mail-filter-save" @click="save()">{{ t('COREWEBCLIENT/ACTION_SAVE') }}</span>
         <span v-else class="button">{{ t('MAILWEBCLIENT/INFO_SAVING') }}</span>
       </div>
