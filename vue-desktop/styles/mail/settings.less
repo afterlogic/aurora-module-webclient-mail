@@ -1,0 +1,68 @@
+.add_account,
+.add_fetcher,
+.add_folder,
+.folders_setup {
+	.popup_panel {
+		background: #f1f1f1 url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAACtJREFUeNo0iIEJACAAwlT8/1GPMAsaKGNMYpskAOPRdq9tWbrifpaOAAMAMvEO3ANCJPYAAAAASUVORK5CYII=") repeat 0 0;
+	}
+}
+
+.add_fetcher .row.hint {
+	margin-bottom: 16px;
+}
+
+/*
+ * Manage Folders: the folder list is gated behind a short "Loading…"
+ * placeholder that gets replaced by the (often much taller, page-scroll-
+ * triggering) real list once `Mail::GetFolders` resolves. That swap removes
+ * one DOM subtree and inserts an unrelated one in its place — exactly the
+ * pattern that trips the browser's scroll anchoring heuristic into picking a
+ * stale anchor and jumping the page's scroll position once the swap lands.
+ * Legacy doesn't hit this (it renders the list from an already-warm cache,
+ * no placeholder swap), so opt this pane out of scroll anchoring to match.
+ */
+.panels.settings .tab.folders .fieldset {
+	overflow-anchor: none;
+}
+
+.panels.settings .tabs_container .fieldset.fieldset_external_access_servers {
+	border-color: #d8d7d7;
+	margin: 0;
+	padding: 0 20px;
+
+	.fieldgroup {
+		.row {
+			display: flex;
+
+			& > .value:nth-of-type(2) {
+				flex-basis: 200px;
+			}
+		}
+	}
+}
+
+.settings .folders .controls .button.edit-folder {
+	&:before {
+		content: "\e62d";
+	}
+}
+
+/*
+ * Legacy's `& > .item:first-child { border-top: 0px; }` (settings/styles.less)
+ * targets a direct child of `.items_list`, but for THIS draggable list
+ * legacy's own markup (AccountFoldersPaneView.html) wraps every `.item` in an
+ * intermediate `<div data-bind="sortable: {...}">`, so `.item` is a
+ * grandchild, not a direct child — the selector never matches anything and
+ * the very first row keeps its `border-top`, same as every other row (visible
+ * in the reference screenshot: a separator line sits above INBOX too). Next's
+ * markup has no such wrapper, so `.item` legitimately IS a direct child here
+ * and the generic rule correctly (but, for this list, wrongly relative to
+ * legacy's actual pixels) suppresses that first border. Re-enable it for this
+ * one draggable list to match legacy's real rendered output; the generic
+ * suppression stays correct for the OTHER (non-draggable) settings lists that
+ * reuse `.folders.items_list` — e.g. Security's IP allow-list — where `.item`
+ * really is a direct child in both systems.
+ */
+.tab.folders .folders.items_list > .item:first-child {
+	border-top: 1px solid #cccccc;
+}
