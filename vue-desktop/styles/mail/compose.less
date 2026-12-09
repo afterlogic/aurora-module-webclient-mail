@@ -1,0 +1,755 @@
+.compose-toolbar() {
+	background: #f7f7f7;
+	filter: none;
+
+	.content > .item,
+	.content > .item:hover {
+		background: none;
+		border: none;
+	}
+
+	.text {
+		display: inline-block;
+	}
+
+	.back .text {
+		display: none;
+	}
+
+	.icon {
+		display: none;
+	}
+
+	.back .icon,
+	.new_window .icon,
+	.save_and_close .icon,
+	.minimize .icon,
+	.maximize .icon,
+	.confirmation .icon,
+	.pgp .icon {
+		display: inline-block;
+		color: rgba(0, 0, 0, 0.5);
+	}
+
+	.new_window,
+	.minimize,
+	.maximize,
+	.save_and_close {
+		background: transparent;
+		border: 0;
+		box-shadow: none;
+		float: right;
+
+		html.rtl & {
+			float: left;
+		}
+	}
+}
+
+.MailComposeLayout .panels,
+.compose_popup .panels {
+	background: #ffffff;
+	height: 100% !important;
+
+	.panel {
+		flex-grow: 1 !important;
+	}
+}
+
+.MailComposeLayout {
+	height: 100%;
+
+	.panels.compose_shell_panels {
+		height: 100%;
+	}
+}
+
+.panel.compose {
+	background: #f9f9f9;
+	box-shadow: -1px 0 4px rgba(0, 0, 0, 0.23);
+	display: inline-block;
+	overflow: hidden;
+	width: 100%;
+	height: 100%;
+
+	.panel_content {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+	}
+
+	.middle_bar.compose_shell_middle_bar {
+		flex: 1;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.message_panel {
+		box-shadow: 3px 0 2px #f1f1f1;
+		width: 80%;
+		z-index: 2;
+
+		.box-sizing;
+
+		.panel_top {
+			border: 0;
+			margin-bottom: 6px;
+			padding: 6px 11px 0;
+			position: relative;
+		}
+
+		.panel_center {
+			flex: 1;
+			min-height: 0;
+			overflow: hidden;
+		}
+
+		.middle_bar {
+			display: flex;
+			flex-direction: column;
+			height: 100%;
+		}
+
+		.panel_bottom {
+			background: none;
+			border: 0;
+			border-radius: 0;
+			height: auto;
+			overflow: hidden;
+			padding: 8px 12px 0 12px;
+			white-space: nowrap;
+			word-wrap: normal;
+
+			.hint {
+				display: inline-block;
+				overflow: hidden;
+				padding: 0;
+				white-space: nowrap;
+			}
+
+			.hotkey_value {
+				color: #5a6373;
+				margin: 0 4px 0 0;
+				text-shadow: 0 1px 0 #ffffff;
+			}
+
+			.hotkey_action {
+				color: #222222;
+				margin: 0 12px 0 0;
+				text-shadow: 0 1px 0 #dddddd;
+			}
+
+			.more_hints {
+				cursor: pointer;
+				display: inline-block;
+				position: relative;
+				vertical-align: top;
+
+				.icon {
+					font-size: 16pt;
+					cursor: pointer;
+					overflow: hidden;
+
+					.init-icon-font();
+
+					&:before {
+						content: "\e651";
+					}
+				}
+
+				.dropdown {
+					// Override global bottom positioning — show
+					// dropdown ABOVE the button for hotkey hints
+					// at the bottom of the compose screen.
+					// Anchor to the right so the dropdown extends
+					// to the left and stays within the panel.
+					bottom: 100%;
+					top: auto;
+					left: auto;
+					right: 0;
+
+					.dropdown_helper {
+						right: 0;
+						left: auto;
+					}
+
+					.dropdown_arrow {
+						float: right;
+					}
+				}
+
+				.dropdown .item {
+					cursor: auto !important;
+
+					&:hover {
+						background: none;
+					}
+				}
+			}
+		}
+	}
+
+	.html_editor {
+		padding: 0 11px 21px;
+		color: black;
+		height: 100%;
+	}
+
+	.html_editor.compose_editor {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		min-height: 200px;
+		position: relative;
+
+		.disable_mask {
+			background: #cccccc;
+			cursor: default;
+			height: calc(100% - 22px);
+			left: 0;
+			opacity: 0.2;
+			position: absolute;
+			top: 0;
+			width: calc(100% - 22px);
+			z-index: 100;
+		}
+
+		.uploader_mask {
+			.box-sizing;
+			.transition(opacity 250ms ease 0s);
+
+			background: #fffdd6;
+			color: #d3b910;
+			font-size: 18pt;
+			height: 100%;
+			left: 0;
+			opacity: 0;
+			padding: 11px;
+			pointer-events: none;
+			position: absolute;
+			text-align: center;
+			top: 0;
+			visibility: hidden;
+			width: 100%;
+			z-index: 50;
+
+			&.active {
+				opacity: 0.5;
+				visibility: visible;
+			}
+
+			.inner {
+				.box-sizing;
+
+				border: 3px dashed #e2da36;
+				border-radius: 5px;
+				height: 100%;
+			}
+		}
+
+		.note-editor.dragover .note-dropzone {
+			.box-sizing;
+
+			background: #fffdd6 !important;
+			bottom: 0 !important;
+			color: #d3b910;
+			display: block !important;
+			height: auto !important;
+			left: 0 !important;
+			opacity: 0.5 !important;
+			padding: 11px;
+			right: 0 !important;
+			top: 0 !important;
+			width: auto !important;
+		}
+
+		.note-editor .note-dropzone {
+			.note-dropzone-message {
+				.box-sizing;
+
+				border: 3px dashed #e2da36;
+				border-radius: 5px;
+				color: transparent;
+				display: block !important;
+				font-size: 0;
+				font-weight: normal;
+				height: 100%;
+				width: 100%;
+			}
+
+			&.hover {
+				color: #d3b910;
+			}
+		}
+
+		&.plaintext_mode,
+		&.edit_source_mode {
+			.note-toolbar {
+				opacity: 0.4;
+				pointer-events: none;
+			}
+
+			.note-toolbar .note-view {
+				opacity: 1;
+				pointer-events: all;
+			}
+		}
+
+		&.plaintext_mode {
+			.note-editing-area {
+				display: none;
+			}
+
+			.note-editor.note-frame {
+				flex: 0 0 auto;
+				min-height: 0;
+			}
+
+			.compose_editor__plaintext {
+				flex: 1;
+				min-height: 140px;
+			}
+		}
+
+		.note-editable img {
+			cursor: pointer;
+		}
+
+		.note-editor.note-frame {
+			border: 1px solid #e2e2e2;
+			border-radius: 0;
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			min-height: 180px;
+			overflow: hidden;
+		}
+
+		// Summernote keeps .note-statusbar even with disableResizeEditor
+		// (only locks resize grips) — hide the leftover gray strip.
+		.note-statusbar {
+			display: none;
+		}
+
+		.note-toolbar {
+			background: #f7f7f7;
+			border-bottom: 1px solid #e2e2e2;
+		}
+
+		.note-editing-area {
+			flex: 1;
+			min-height: 0;
+		}
+
+		.note-editable {
+			font-family: Tahoma, sans-serif;
+			font-size: 13pt;
+			min-height: 140px;
+		}
+
+		.note-placeholder {
+			font-family: Tahoma, sans-serif;
+			font-size: 13pt;
+		}
+
+		.plaintext {
+			height: 100%;
+
+			textarea {
+				background: white;
+				border: 0;
+				box-sizing: border-box;
+				color: black;
+				font-family: Tahoma, sans-serif;
+				font-size: 13pt;
+				height: 100%;
+				outline: none;
+				padding: 20px 24px;
+				resize: none;
+				width: 100%;
+			}
+		}
+	}
+
+	.input.inputosaurus {
+		position: relative;
+	}
+
+	.panel_content > .toolbar {
+		.compose-toolbar();
+	}
+
+	table.fields {
+		width: 100%;
+		border-collapse: collapse;
+
+		& > tbody > tr > td {
+			border-bottom: 1px solid #e2e2e2;
+		}
+
+		table {
+			width: 100%;
+		}
+
+		td {
+			padding: 0 0 10px;
+
+			td {
+				padding: 0;
+			}
+		}
+
+		.label {
+			color: #bababa;
+			font-size: 13pt;
+			padding: 4px 10px 4px 0;
+			text-align: right;
+			width: 90px;
+
+			html.rtl & {
+				text-align: left;
+			}
+		}
+
+		.value {
+			padding: 4px 0;
+
+			.not_editable {
+				font-size: 13pt;
+				padding: 10px;
+			}
+		}
+
+		.input {
+			border: none;
+			box-shadow: none;
+			min-width: 100%;
+			padding: 8px 10px;
+		}
+
+		.input.inputosaurus {
+			background: transparent;
+			border: none;
+			box-shadow: none;
+			min-width: 100%;
+			padding: 0;
+		}
+
+		.input,
+		.inputosaurus input {
+			color: #444444;
+			font-size: 13pt;
+		}
+
+		.link {
+			text-decoration: underline;
+			cursor: pointer;
+
+			&:hover {
+				color: #2b5877;
+				text-decoration: none;
+			}
+		}
+
+		.from,
+		.to,
+		.cc,
+		.bcc,
+		.subject {
+			font-size: 11pt;
+		}
+
+		.to .link {
+			color: @theme-mail-compose-showcc-link-color;
+			display: inline-block;
+			font-size: 11pt;
+			cursor: pointer;
+
+			&:hover {
+				color: @theme-mail-compose-showcc-link-hover-color;
+			}
+		}
+
+		.show_bcc,
+		.show_cc {
+			margin-left: 10px;
+		}
+
+		.cc,
+		.bcc,
+		.to {
+			.inputosaurus {
+				padding: 0;
+
+				.inputosaurus_scroll,
+				.scroll-inner {
+					max-height: 100px;
+				}
+
+				.scroll-inner {
+					overflow: auto;
+				}
+			}
+		}
+	}
+
+	.attachments_panel {
+		background: #fafafa;
+		border-radius: 0;
+		box-shadow: none;
+		overflow: hidden;
+		position: relative;
+		width: 20%;
+		height: 100%;
+
+		.middle_bar {
+			display: flex;
+			flex-direction: column;
+			height: 100%;
+
+			.panel_top {
+				border: none;
+				line-height: 180%;
+				padding: 35px 10px 6px;
+				text-align: center;
+
+				.uploader_button {
+					color: #aaaaaa;
+					cursor: pointer;
+					display: inline;
+					margin-right: 21px;
+					vertical-align: middle;
+
+					&:hover {
+						color: #888888;
+					}
+
+					.icon {
+						display: inline-block;
+						font-size: 28px;
+						height: 24px;
+						vertical-align: middle;
+						width: 24px;
+
+						.init-icon-font();
+					}
+
+					&.google .icon:before {
+						content: "\e654";
+					}
+
+					&.dropbox .icon:before {
+						content: "\e655";
+					}
+
+					&.files .icon:before {
+						content: "\e656";
+					}
+
+					&.desktop .icon:before {
+						content: "\e622";
+					}
+
+					.text {
+						display: none;
+					}
+				}
+			}
+
+			> .panel_center,
+			> .scroll-wrap {
+				background-color: inherit;
+				flex: 1 1 auto;
+				min-height: 0;
+				overflow: hidden;
+			}
+		}
+	}
+
+	.attachments {
+		z-index: 1;
+
+		.uploader_mask {
+			.box-sizing;
+			.transition(opacity 250ms ease 0s);
+
+			background: #fffdd6;
+			color: #d3b910;
+			font-size: 18pt;
+			height: 100%;
+			left: 0;
+			opacity: 0;
+			padding: 11px;
+			pointer-events: none;
+			position: absolute;
+			text-align: center;
+			top: 0;
+			visibility: hidden;
+			width: 100%;
+
+			&.active {
+				opacity: 0.5;
+				visibility: visible;
+			}
+
+			.inner {
+				.box-sizing;
+
+				border: 3px dashed #e2da36;
+				border-radius: 5px;
+				height: 100%;
+			}
+		}
+
+		.items_list {
+			height: 100%;
+
+			.list_notification {
+				padding-top: 24px;
+			}
+		}
+
+		.attachments_container {
+			padding: 20px;
+		}
+	}
+}
+
+// Summernote appends backdrop to body (z-index 1040) but compose popup is z-index 1000.
+// With dialogsInBody, modals also mount on body and must sit above the backdrop.
+body > .note-modal.open {
+	z-index: 1050;
+}
+
+body > .note-modal-backdrop.open {
+	z-index: 1040;
+}
+
+// Avoid stacking two dimmed overlays when the link dialog is open in compose popup mode.
+body:has(> .note-modal-backdrop.open) .compose_popup.visible .mask {
+	opacity: 0 !important;
+	pointer-events: none;
+}
+
+.compose_popup {
+	z-index: 1000;
+
+	&:not(.minimized) {
+		position: absolute;
+	}
+
+	&.minimized {
+		bottom: 0;
+		height: auto;
+		left: auto;
+		right: 0;
+		top: auto;
+		width: auto;
+		background: @theme-mail-compose-minimized-background;
+
+		.toolbar {
+			background: none;
+			border: 0;
+
+			.item.minimized_title {
+				max-width: 350px;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.item.minimized_title,
+			.item.minimized_title:hover,
+			.item.maximize,
+			.item.save_and_close {
+				background: transparent;
+				border: none;
+				box-shadow: none;
+				float: none;
+
+				.text {
+					display: inline;
+					color: #fff;
+				}
+
+				.icon {
+					color: #fff;
+				}
+			}
+
+			.item.minimized_title:hover {
+				background: transparent !important;
+				border: none !important;
+				box-shadow: none !important;
+			}
+
+			border-radius: 4px;
+			cursor: pointer;
+			margin: 5px;
+		}
+	}
+
+	.popup_panel {
+		height: 90%;
+		max-width: 90%;
+		padding: 0;
+		width: 90%;
+	}
+}
+
+.panel.compose .toolbar {
+	.item.confirmation {
+		cursor: pointer;
+
+		.text {
+			display: inline-block;
+			vertical-align: middle;
+		}
+	}
+
+	.item.importance {
+		&.expand .dropdown {
+			display: block;
+		}
+	}
+}
+
+.panel.compose {
+	.notice {
+		background: #ffffc5;
+		border-bottom: 1px solid #f5edd4;
+		color: #b5ad94;
+		padding: 8px 25px;
+		margin: -6px -10px 0;
+
+		&.notice-auto-encrypt {
+			background: inherit;
+			border-color: #e2e2e2;
+			color: inherit;
+			font-size: 16px;
+
+			.custom_checkbox {
+				margin: 0;
+				vertical-align: unset;
+			}
+
+			.notice-auto-encrypt-info {
+				font-size: 14px;
+				padding-top: 9px;
+			}
+
+			.notice-auto-encrypt-icon {
+				float: left;
+				font-size: 35px;
+				margin-left: -23px;
+				.init-icon-font(after);
+
+				&:after {
+					content: "\e658";
+					vertical-align: middle;
+					text-shadow: 0 0 1px grey;
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,241 @@
+// Vue-native compose recipients — inputosaurus look & feel (legacy parity).
+
+.panel.compose,
+.popup.calendar_popup .shares_personal {
+	td.value {
+		position: relative;
+	}
+
+	.inputosaurus_scroll {
+		display: block;
+		overflow: hidden;
+		position: relative;
+		width: 100%;
+	}
+
+	.inputosaurus-container {
+		margin: 0;
+		padding: 2px 4px 4px !important;
+		display: inline-block;
+		vertical-align: middle;
+		cursor: text;
+		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+		width: 100% !important;
+		box-sizing: border-box;
+		list-style: none;
+
+		.clearfixHelper();
+	}
+
+	.inputosaurus-container li.address_capsule,
+	.inputosaurus-moving-container li.address_capsule {
+		cursor: default;
+		display: block;
+		float: left;
+		line-height: 20px;
+		max-width: 300px;
+		overflow: hidden;
+		position: relative;
+	}
+
+	.inputosaurus-container .inputosaurus-input {
+		background: transparent;
+		border: none;
+		box-shadow: none;
+		cursor: text;
+		float: left;
+		margin: 3px 0 0;
+		max-width: none;
+		padding: 0;
+		width: auto;
+	}
+
+	.inputosaurus-container .inputosaurus-input input {
+		background: transparent;
+		border: none;
+		box-shadow: none;
+		color: #444444;
+		font-size: 13pt;
+		height: 23px;
+		line-height: 20px;
+		margin: 0;
+		min-width: 25px;
+		outline: none;
+		padding: 0 0 2px 6px;
+		width: 25px;
+
+		&:hover {
+			box-shadow: none;
+		}
+	}
+
+	.inputosaurus-input-hidden {
+		display: none;
+	}
+
+	.inputosaurus-container .inputosaurus-fake-span {
+		font-size: 13pt;
+		left: -5000px;
+		position: absolute;
+		top: 0;
+		visibility: hidden;
+		white-space: pre;
+	}
+
+	.compose_recipient_autocomplete {
+		.box-sizing;
+		background: #fff;
+		border: 1px solid #ccc;
+		list-style: none;
+		margin: 0;
+		max-height: 300px;
+		overflow-y: auto;
+		padding: 2px 0;
+		position: absolute;
+		z-index: 2001;
+
+		&.ui-menu .ui-menu-item {
+			display: block;
+			margin: 0;
+			padding: 0;
+
+			a {
+				color: #444;
+				cursor: pointer;
+				display: block;
+				line-height: inherit;
+				overflow: hidden;
+				padding: 3px 0.4em;
+				text-decoration: none;
+				white-space: nowrap;
+
+				.menu-item-label {
+					display: inline-block;
+					max-width: 100%;
+					overflow: hidden;
+					text-overflow: ellipsis;
+				}
+
+				span.user_group,
+				span.all_users_group,
+				span.contact_group {
+					color: #8d8d8d;
+					font-size: 18px;
+					line-height: 16px;
+					margin-right: 3px;
+					text-shadow: 0 1px 0 #ffffff, 0 0 0 #c8c8c8;
+
+					.init-icon-font();
+				}
+
+				span.user_group:before {
+					content: "\e667";
+				}
+
+				span.all_users_group:before {
+					content: "\e619";
+				}
+
+				span.contact_group:before {
+					content: "\e64f";
+				}
+
+				span.key {
+					font-size: 16px;
+					height: 16px;
+					text-shadow: 0 1px 0 #ffffff, 0 0 0 #c8c8c8;
+					vertical-align: text-bottom;
+
+					.init-icon-font();
+
+					&:before {
+						content: "\e658";
+					}
+				}
+			}
+
+			&.menu-item-group a .menu-item-label {
+				max-width: calc(100% - 22px);
+			}
+
+			&.menu-item-has-key a .menu-item-label {
+				max-width: calc(100% - 12px);
+			}
+
+			a.ui-state-active,
+			a:hover {
+				background: #f1f1f1;
+				border-color: #f1f1f1;
+			}
+		}
+	}
+
+	.inputosaurus-container li.address_capsule {
+		span.address_capsule_key {
+			margin-left: 4px;
+
+			.init-icon-font(after);
+
+			&:after {
+				color: green;
+				text-shadow: 0 0 1px grey;
+				vertical-align: middle;
+			}
+
+			&.address_capsule_key_unset:after {
+				content: "\e658";
+			}
+
+			&.address_capsule_key_encrypt:after {
+				content: "\e91b";
+			}
+
+			&.address_capsule_key_not_encrypt:after {
+				color: orange;
+				content: "\e91a";
+			}
+
+			&.address_capsule_key_sign:after {
+				content: "\e91c";
+			}
+		}
+	}
+
+	.address_capsule_key_encrypt,
+	.address_capsule_key_not_encrypt,
+	.address_capsule_key_sign {
+		display: none;
+	}
+
+	.address_capsule_key_unset {
+		display: unset;
+	}
+
+	&.compose-auto-encrypt {
+		.address_capsule_key_encrypt,
+		.address_capsule_key_not_encrypt,
+		.address_capsule_key_sign {
+			display: unset;
+		}
+
+		.address_capsule_key_unset {
+			display: none;
+		}
+
+		.notice-auto-encrypt {
+			background: #96c671;
+			border-color: #82b35d;
+			color: white;
+		}
+	}
+
+	.disable_mask {
+		background: rgba(255, 255, 255, 0.4);
+		bottom: 0;
+		left: 0;
+		position: absolute;
+		right: 0;
+		top: 0;
+		z-index: 2;
+	}
+}
