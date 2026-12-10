@@ -380,6 +380,7 @@ onBeforeUnmount(() => {
         >
           {{ t('MAILWEBCLIENT/ACTION_ADD_NEW_FOLDER') }}
         </span>
+        {{ ' ' }}
         <span
           class="button"
           :class="{ disabled: !foldersReady }"
