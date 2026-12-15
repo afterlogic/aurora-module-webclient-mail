@@ -698,7 +698,7 @@ CComposeView.prototype.fillDefault = function (oParams) {
       this.setRecipient(this.ccAddr, oToAddr.cc)
       this.setRecipient(this.bccAddr, oToAddr.bcc)
       if (oToAddr.body !== '') {
-        this.setTextBody('<div>' + oToAddr.body + '</div>', false)
+        this.setTextBody('<div>' + TextUtils.plainToHtml(oToAddr.body) + '</div>', false)
       }
     }
   }
