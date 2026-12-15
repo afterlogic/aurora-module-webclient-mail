@@ -31,11 +31,21 @@ function CUnsubscribeButtonView()
 		const message = MailCache.currentMessage();
 		if (message && message.completelyFilled()) {
 			this.unsubscribeOneClick(Types.pBool(message.unsubscribe.OneClick));
-			this.unsubscribeUrl(Types.pString(message.unsubscribe.Url));
+			this.unsubscribeUrl(getUnsubscribeUrl(Types.pString(message.unsubscribe.Url)));
 			this.unsubscribeEmail(Types.pString(message.unsubscribe.Email));
 			this.allowUnsubscribe(this.unsubscribeOneClick() || this.unsubscribeUrl() !== '' || this.unsubscribeEmail() !== '');
 		}
 	}, this).extend({ rateLimit: 100 });
+}
+
+function getUnsubscribeUrl(value)
+{
+	try {
+		const url = new URL(value);
+		return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+	} catch (error) {
+		return '';
+	}
 }
 
 CUnsubscribeButtonView.prototype.ViewTemplate = '%ModuleName%_Message_UnsubscribeButtonView';
@@ -54,7 +64,7 @@ CUnsubscribeButtonView.prototype.unsubscribe = function ()
 		} else if (this.unsubscribeEmail()) {
 			this.unsubscribeWithEmail();
 		} else if (this.unsubscribeUrl()) {
-			window.open(this.unsubscribeUrl(), '_blank');
+			window.open(this.unsubscribeUrl(), '_blank', 'noopener');
 		}
 	}
 };
