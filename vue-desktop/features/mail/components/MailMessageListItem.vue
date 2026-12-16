@@ -138,7 +138,8 @@ function onPointerDown(event: PointerEvent): void {
         </span>
         <span
           v-if="message.threadLoading"
-          class="thread-pin loading"
+          class="thread-pin"
+          :class="{ unread: message.threadUnreadCount > 0 }"
         >
           {{ t('COREWEBCLIENT/INFO_LOADING') }}
         </span>
