@@ -53,6 +53,7 @@ import {
   wrapMessageBodyHtmlLikeLegacyPrint,
 } from '../utils/getMessageBodyHtmlForPdf'
 import { buildPdfDocumentHtml, buildPrintDocumentHtml } from '../utils/mailPrintDocumentHtml'
+import { isCannotGetMessageError } from '../utils/mailApi'
 import { getNotInlineAttachments } from '../utils/mailAttachment'
 import { parseMessageLongUid } from '../utils/mailMessageLinks'
 import { getMessageSubjectForDisplay } from '../utils/parseMailMessages'
@@ -203,13 +204,16 @@ export function useMailMessageViewer() {
     return false
   })
 
-  const isMessageLoadError = computed(
-    () =>
+  const isMessageLoadError = computed(() => {
+    const loadedMessage = message.value
+    const hasRequestedBody = loadedMessage && (!loadFullMessageBody.value || !loadedMessage.truncated)
+    return (
       hasSelectedMessage.value &&
-      !messageQuery.isLoading.value &&
       !messageQuery.isFetching.value &&
-      messageQuery.isError.value,
-  )
+      messageQuery.isError.value &&
+      !(hasRequestedBody && isCannotGetMessageError(messageQuery.error.value))
+    )
+  })
 
   const visibleMessageLoadError = computed(() => isMessageLoadError.value)
 
