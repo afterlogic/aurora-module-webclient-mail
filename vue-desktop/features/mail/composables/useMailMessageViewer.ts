@@ -38,7 +38,7 @@ import {
   formatMailViewerMidDate,
 } from '../utils/formatMailViewerDate'
 import { buildMailboxPath } from '../utils/mailFolderLinks'
-import { openMessageInNewTab } from '../utils/openMessageInNewTab'
+import { notifyTabsOfRemovedMessage, openMessageInNewTab } from '../utils/openMessageInNewTab'
 import { isUnifiedInboxFolder } from '../utils/unifiedMailboxLabels'
 import { findFolderByType } from '../utils/mailFolderTree'
 import {
@@ -692,7 +692,7 @@ export function useMailMessageViewer() {
       return
     }
     const accountHash = getAccountHash(account.AccountID, account.Email)
-    void router.push(
+    void router[isNewTab.value ? 'replace' : 'push'](
       buildMailboxPath(accountHash, routeState.value.folderFullName, {
         filters: routeState.value.filters,
         sortBy:
@@ -720,7 +720,7 @@ export function useMailMessageViewer() {
       return
     }
     const accountHash = getAccountHash(account.AccountID, account.Email)
-    void router.push(
+    void router[isNewTab.value ? 'replace' : 'push'](
       buildMailboxPath(accountHash, routeState.value.folderFullName, {
         filters: routeState.value.filters,
         sortBy:
@@ -974,8 +974,6 @@ export function useMailMessageViewer() {
         Folder: parsed.folder,
         Uids: [parsed.uid],
       })
-
-      await invalidateFolderQueries(queryClient)
     } else {
       const rawMessages = collectRawMessagesForTransfer(
         queryClient,
@@ -1002,17 +1000,23 @@ export function useMailMessageViewer() {
         applyFolderTransferCountsDelta([msg.longUid], trashFolder.fullName, [
           { longUid: msg.longUid, seen: msg.seen },
         ])
-
-        await invalidateMailMessagesAfterFolderTransfer(
-          queryClient,
-          accountId,
-          trashFolder.fullName,
-          [parsed.folder],
-        )
       } catch {
         restoreOptimisticMoveDestinationCache(queryClient, destinationSnapshots)
         return
       }
+    }
+
+    const destinationFolder = isTrashOrSpam ? '' : (trashFolder?.fullName ?? '')
+    if (isNewTabAppEntry()) {
+      notifyTabsOfRemovedMessage({ accountId, folder: parsed.folder, uid: parsed.uid, destinationFolder })
+      window.close()
+      return
+    }
+
+    if (destinationFolder === '') {
+      await invalidateFolderQueries(queryClient)
+    } else {
+      await invalidateMailMessagesAfterFolderTransfer(queryClient, accountId, destinationFolder, [parsed.folder])
     }
 
     if (nextMessageLongUid.value) {

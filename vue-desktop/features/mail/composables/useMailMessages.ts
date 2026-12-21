@@ -1,6 +1,8 @@
-import { computed, ref, watch } from 'vue'
+import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
+
+import { isNewTabAppEntry } from '@/commons/utils/appEntry'
 
 import { getAjax } from '@/api/ajax'
 import { isFailedApiResult, shouldDisplayApiError } from '@/api/processApiResponse'
@@ -79,7 +81,7 @@ import { useSetMessageFlaggedMutation } from '../queries/setMessageFlagged.mutat
 import { useMailMessageKeyboardNavigation } from './useMailMessageKeyboardNavigation'
 import { useMailLayoutMode } from './useMailLayoutMode'
 import { isNotesFolderRoute } from '@/features/mail-notes/utils/notesFolder'
-import { openMessageInNewTab } from '../utils/openMessageInNewTab'
+import { onMessageRemovedInPopup, openMessageInNewTab } from '../utils/openMessageInNewTab'
 
 export function useMailMessages() {
   const router = useRouter()
@@ -630,6 +632,14 @@ export function useMailMessages() {
         uid: longUid,
       }),
     )
+  }
+
+  if (!isNewTabAppEntry()) {
+    onScopeDispose(onMessageRemovedInPopup((longUid) => {
+      if (routeState.value.uid === longUid) {
+        navigateToMessage('')
+      }
+    }))
   }
 
   function navigateToPage(page: number): void {
