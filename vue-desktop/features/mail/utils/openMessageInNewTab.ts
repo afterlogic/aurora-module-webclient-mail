@@ -1,9 +1,49 @@
+import { queryClient } from '@/api-client'
 import { buildComposeNewTabUrl } from '@/features/mail-compose/utils/isComposeNewTab'
 
 import { UNIFIED_INBOX_FULL_NAME } from '../config/folderTypes'
 import { getAccountHash } from './accountHash'
 import { buildMailboxHash } from './mailFolderLinks'
+import { buildMessageLongUid } from './mailMessageLinks'
+import {
+  invalidateMailMessagesAfterFolderTransfer,
+  removeMessageFromMailMessagesCacheForFolder,
+} from './mailMessagesQueryCache'
 import { getMailAccountEmailById } from './unifiedMailboxLabels'
+
+const MESSAGE_REMOVED_EVENT = 'aurora-mail-message-removed'
+
+interface RemovedMessage {
+  accountId: number
+  folder: string
+  uid: string
+  destinationFolder: string
+}
+
+function updateMessageLists({ accountId, folder, uid, destinationFolder }: RemovedMessage): void {
+  removeMessageFromMailMessagesCacheForFolder(queryClient, accountId, folder, uid)
+  queryClient.removeQueries({
+    queryKey: ['Mail', 'GetMessage', { AccountID: accountId, Folder: folder, Uid: uid }],
+  })
+  void invalidateMailMessagesAfterFolderTransfer(queryClient, accountId, destinationFolder, [folder])
+  void queryClient.invalidateQueries({ queryKey: ['Mail', 'GetUnifiedMailboxMessages'] })
+}
+
+export function onMessageRemovedInPopup(onRemoved: (longUid: string) => void): () => void {
+  const channel = new BroadcastChannel(MESSAGE_REMOVED_EVENT)
+  channel.onmessage = ({ data }: MessageEvent<RemovedMessage>) => {
+    updateMessageLists(data)
+    const { accountId, folder, uid } = data
+    onRemoved(buildMessageLongUid(accountId, folder, uid))
+  }
+  return () => channel.close()
+}
+
+export function notifyTabsOfRemovedMessage(message: RemovedMessage): void {
+  const channel = new BroadcastChannel(MESSAGE_REMOVED_EVENT)
+  channel.postMessage(message)
+  channel.close()
+}
 
 export function openMessageInNewTab(options: {
   accountId: number
@@ -29,9 +69,5 @@ export function openMessageInNewTab(options: {
   const hash = buildMailboxHash(accountHash, targetFolder, { uid: longUid })
   const url = buildComposeNewTabUrl(hash)
 
-  const openedWindow = window.open(url, '_blank')
-
-  if (openedWindow) {
-    openedWindow.focus()
-  }
+  window.open(url, '_blank')?.focus()
 }
