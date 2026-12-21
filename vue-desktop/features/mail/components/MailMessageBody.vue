@@ -47,10 +47,9 @@ watch(
         v-if="viewer.visibleMessageLoadError.value"
         class="message_body_info"
       >
-        <span class="link" @click="viewer.retryLoadMessage()">
+        <a href="#" class="link" @click.prevent="viewer.retryLoadMessage()">
           {{ t('MAILWEBCLIENT/ACTION_RETRY') }}
-        </span>
-        <span class="description">{{ t('COREWEBCLIENT/ERROR_UNKNOWN') }}</span>
+        </a>
       </div>
 
       <div
