@@ -447,7 +447,7 @@ export function useMailMessages() {
   const totalCount = computed(() => {
     const raw = messagesQuery.data.value
 
-    if (raw == null) {
+    if (raw == null || messagesQuery.isPlaceholderData.value) {
       return 0
     }
 
