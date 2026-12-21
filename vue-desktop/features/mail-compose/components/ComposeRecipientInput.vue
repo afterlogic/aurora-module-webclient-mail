@@ -128,10 +128,7 @@ function updateDropdownPosition(): void {
   const inputRect = input.getBoundingClientRect()
 
   dropdownStyle.value = {
-    position: 'absolute',
     top: `${inputRect.bottom - wrapperRect.top}px`,
-    left: '0',
-    minWidth: `${Math.max(wrapperRect.width, 200)}px`,
   }
 }
 
