@@ -36,8 +36,8 @@ function serializeNavigationKey(key: MailMessagesNavigationKey | null): string {
 }
 
 /**
- * Shows the loading plaque (and hides the list) only when the user navigates
- * to another mailbox page — account/folder/pagination offset change.
+ * Shows the loading notice while navigating or while the query provides
+ * placeholder data from a previous list, for example after a search.
  * Background refetches, check-mail, and retry keep the current list visible.
  */
 export function useMailMessageListLoading(messagesQuery: MailMessagesQueryLoadingState) {
@@ -68,6 +68,10 @@ export function useMailMessageListLoading(messagesQuery: MailMessagesQueryLoadin
   )
 
   const isListLoading = computed(() => {
+    if (messagesQuery.isPlaceholderData.value) {
+      return true
+    }
+
     if (!messagesQuery.isFetching.value) {
       return false
     }
