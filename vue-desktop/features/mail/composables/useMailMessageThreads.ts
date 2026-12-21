@@ -172,8 +172,14 @@ export function useMailMessageThreads(
   )
 
   watch(
-    () => [options.value.search, options.value.filters, currentFolder.value?.fullName] as const,
+    [
+      () => options.value.accountId,
+      () => options.value.search,
+      () => options.value.filters,
+      () => currentFolder.value?.fullName,
+    ],
     () => {
+      threadRequest.value = null
       expandedThreadUids.value = new Set()
       collapsingThreadUids.value = new Set()
       threadChildrenByParentUid.value = {}
@@ -221,11 +227,23 @@ export function useMailMessageThreads(
     loadThreadChildren(parent)
   }
 
+  const visibleThreadChildrenByParentUid = computed(() => {
+    const visible: Record<string, MailMessage[]> = {}
+    for (const parent of messages.value) {
+      const children = threadChildrenByParentUid.value[parent.longUid]
+      if (children) {
+        const currentUids = new Set(parent.threadUids)
+        visible[parent.longUid] = children.filter((child) => currentUids.has(child.uid))
+      }
+    }
+    return visible
+  })
+
   return {
     useThreading,
     expandedThreadUids,
     collapsingThreadUids,
-    threadChildrenByParentUid,
+    threadChildrenByParentUid: visibleThreadChildrenByParentUid,
     threadAnimationByLongUid,
     toggleThread,
     loadMoreThreadMessages,
