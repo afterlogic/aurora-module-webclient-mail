@@ -18,6 +18,7 @@ export function useGetMailMessageQuery(params: Ref<GetMailMessageParams | null>)
 
       return value != null && value.Folder !== '' && value.Uid !== ''
     }),
+    retry: false,
     queryFn: async ({ queryKey, signal }) => {
       const queryParams = queryKey[2] as GetMailMessageParams
 
