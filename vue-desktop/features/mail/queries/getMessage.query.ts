@@ -10,9 +10,13 @@ export interface GetMailMessageParams {
   MessageBodyTruncationThreshold: number
 }
 
+export function getMailMessageQueryKey(params: GetMailMessageParams | null) {
+  return ['Mail', 'GetMessage', params] as const
+}
+
 export function useGetMailMessageQuery(params: Ref<GetMailMessageParams | null>) {
   return useQuery({
-    queryKey: computed(() => ['Mail', 'GetMessage', params.value]),
+    queryKey: computed(() => getMailMessageQueryKey(params.value)),
     enabled: computed(() => {
       const value = params.value
 

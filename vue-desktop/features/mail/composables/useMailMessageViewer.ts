@@ -1239,6 +1239,7 @@ export function useMailMessageViewer() {
         }
       }
     },
+    { immediate: true },
   )
 
   watch(messageBodyHtml, () => {
@@ -1257,7 +1258,7 @@ export function useMailMessageViewer() {
     requestAnimationFrame(() => {
       applyBlockquoteToggles()
     })
-  })
+  }, { immediate: true })
 
   return {
     isSeparatedLayout,

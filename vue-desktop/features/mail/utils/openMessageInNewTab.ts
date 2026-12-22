@@ -4,11 +4,12 @@ import { buildComposeNewTabUrl } from '@/features/mail-compose/utils/isComposeNe
 import { UNIFIED_INBOX_FULL_NAME } from '../config/folderTypes'
 import { getAccountHash } from './accountHash'
 import { buildMailboxHash } from './mailFolderLinks'
-import { buildMessageLongUid } from './mailMessageLinks'
+import { buildMessageLongUid, parseMessageLongUid } from './mailMessageLinks'
 import {
   invalidateMailMessagesAfterFolderTransfer,
   removeMessageFromMailMessagesCacheForFolder,
 } from './mailMessagesQueryCache'
+import { openMessageTabWithData } from './messageNewTabData'
 import { getMailAccountEmailById } from './unifiedMailboxLabels'
 
 const MESSAGE_REMOVED_EVENT = 'aurora-mail-message-removed'
@@ -69,5 +70,10 @@ export function openMessageInNewTab(options: {
   const hash = buildMailboxHash(accountHash, targetFolder, { uid: longUid })
   const url = buildComposeNewTabUrl(hash)
 
-  window.open(url, '_blank')?.focus()
+  const message = parseMessageLongUid(longUid)
+  openMessageTabWithData(
+    url,
+    { AccountID: message.accountId, Folder: message.folder, Uid: message.uid },
+    targetFolder,
+  )?.focus()
 }

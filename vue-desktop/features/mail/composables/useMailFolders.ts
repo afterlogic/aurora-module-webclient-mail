@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { t } from '@/commons/i18n/i18n'
 import { showError } from '@/commons/composables/useReportPanel'
 import { useSettingsStore } from '@/commons/store'
+import { isNewTabAppEntry } from '@/commons/utils/appEntry'
 import { getFriendlySize } from '@/commons/utils/friendlySize'
 
 import { useGetMailFoldersQuery } from '../queries/getFolders.query'
@@ -245,8 +246,9 @@ export function useMailFolders() {
     return { AccountsData: accountsData }
   })
 
+  const isNewTab = isNewTabAppEntry()
   const countsQuery = useGetRelevantFoldersInformationQuery(
-    computed(() => (unifiedInboxReady.value ? null : foldersNeedingCounts.value)),
+    computed(() => (isNewTab || unifiedInboxReady.value ? null : foldersNeedingCounts.value)),
   )
 
   const unifiedCountsQuery = useGetUnifiedRelevantFoldersInformationQuery(
