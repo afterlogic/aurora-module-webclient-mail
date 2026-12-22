@@ -24,5 +24,6 @@ const ical = computed(() => {
     v-if="ical"
     :ical="ical"
     :to-addresses="viewer.message.value?.to ?? []"
+    :from-email="viewer.message.value?.from[0]?.email ?? ''"
   />
 </template>
