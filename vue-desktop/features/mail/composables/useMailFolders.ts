@@ -339,7 +339,7 @@ export function useMailFolders() {
   })
 
   const showQuotaBar = computed(() =>
-    settingsStore.getBool('CoreWebclient.ShowQuotaBar', false),
+    !isNewTab && settingsStore.getBool('CoreWebclient.ShowQuotaBar', false),
   )
 
   const showQuotaBarTextAsTooltip = computed(() =>
