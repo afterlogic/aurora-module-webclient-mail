@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { t } from '@/commons/i18n/i18n'
 import AppScrollArea from '@/commons/components/AppScrollArea.vue'
@@ -9,6 +9,7 @@ import MessageViewerPaneControllers from './MessageViewerPaneControllers.vue'
 
 const viewer = useMailMessageViewerContext()
 const bodyRef = ref<HTMLElement | null>(null)
+const showMessageBody = computed(() => viewer.hasBodyText.value && viewer.isCurrentMessage.value)
 
 watch(bodyRef, (element) => {
   viewer.bodyContainerRef.value = element
@@ -30,7 +31,13 @@ watch(
       has_attachments: viewer.hasNotInlineAttachments.value,
     }"
   >
-    <AppScrollArea scroll-class="message_content scroll-inner">
+    <AppScrollArea
+      :scroll-class="{
+        message_content: true,
+        'scroll-inner': true,
+        message_content_not_empty_text: showMessageBody,
+      }"
+    >
       <div
         v-if="viewer.visibleNoMessageSelectedText.value"
         class="message_body_info"
@@ -60,7 +67,7 @@ watch(
       </div>
 
       <div
-        v-if="viewer.hasBodyText.value && viewer.isCurrentMessage.value"
+        v-if="showMessageBody"
         ref="bodyRef"
         class="message_body html"
         :dir="viewer.rtlMessage.value ? 'rtl' : 'ltr'"
