@@ -9,12 +9,20 @@ export interface SaveAttachmentsAsTempFilesParams {
   Attachments: string[]
 }
 
-function parseSaveAttachmentsAsTempFilesResult(result: unknown): Record<string, string> {
+function parseSaveAttachmentsAsTempFilesResult(result: unknown): Map<string, string> {
+  const tempNamesByHash = new Map<string, string>()
+
   if (!result || typeof result !== 'object') {
-    return {}
+    return tempNamesByHash
   }
 
-  return result as Record<string, string>
+  for (const [tempName, hash] of Object.entries(result)) {
+    if (tempName !== '' && typeof hash === 'string' && hash !== '') {
+      tempNamesByHash.set(hash, tempName)
+    }
+  }
+
+  return tempNamesByHash
 }
 
 export function useSaveAttachmentsAsTempFilesMutation() {

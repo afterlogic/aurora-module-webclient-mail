@@ -59,13 +59,13 @@ async function prepareLinkedAttachments(
     return
   }
 
-  const result = await saveAttachmentsAsTempFiles.mutateAsync({
+  const tempNamesByHash = await saveAttachmentsAsTempFiles.mutateAsync({
     AccountID: accountId,
     Attachments: hashes,
   })
 
   for (const attachment of attachments) {
-    const tempName = result[attachment.hash]
+    const tempName = tempNamesByHash.get(attachment.hash)
 
     if (tempName) {
       attachment.tempName = tempName
