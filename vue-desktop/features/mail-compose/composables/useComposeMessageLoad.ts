@@ -309,13 +309,13 @@ export function useComposeMessageLoad(form: ComposeFormApi): void {
     }, 4000)
 
     try {
-      const result = await saveAttachmentsAsTempFilesMutation.mutateAsync({
+      const tempNamesByHash = await saveAttachmentsAsTempFilesMutation.mutateAsync({
         AccountID: resolvedAccountId,
         Attachments: hashes,
       })
 
       for (const attachment of attachments) {
-        const tempName = result[attachment.hash]
+        const tempName = tempNamesByHash.get(attachment.hash)
 
         if (tempName) {
           attachment.tempName = tempName
