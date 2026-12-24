@@ -95,8 +95,10 @@ export function buildMessageBodyHtml(options: {
   hasExternals: boolean
   showExternals: boolean
   safety: boolean
+  inlineOnly?: boolean
 }): string {
-  const { html, isPlain, attachments, foundedCids, hasExternals, showExternals, safety } = options
+  const { html, isPlain, attachments, foundedCids, hasExternals, showExternals, safety, inlineOnly } =
+    options
 
   if (html === '') {
     return ''
@@ -113,7 +115,7 @@ export function buildMessageBodyHtml(options: {
   applyInlinePictures(root, attachments, foundedCids)
   applyContentLocationPictures(root, attachments)
 
-  if (safety || showExternals || !hasExternals) {
+  if (!inlineOnly && (safety || showExternals || !hasExternals)) {
     applyExternalPictures(root)
   }
 
