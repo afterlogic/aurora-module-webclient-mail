@@ -41,6 +41,9 @@ module.exports = {
 	AllowUnifiedInbox: true,
 	AllowScheduledAutoresponder: false,
 
+	// from GMailConnector module
+	GmailConnectorConfigured: false,
+
 	// from MailWebclient module
 	AllowAppRegisterMailto: false,
 	AllowChangeInputDirection: true,
@@ -110,6 +113,8 @@ module.exports = {
 		{
 			this.EnableMultiTenant = Types.pBool(oCoreDataSection.EnableMultiTenant, this.EnableMultiTenant);
 		}
+
+		this.GmailConnectorConfigured = Types.pBool((oAppData.GMailConnector || {}).Configured, false);
 		
 		if (!_.isEmpty(oAppDataMailSection))
 		{
