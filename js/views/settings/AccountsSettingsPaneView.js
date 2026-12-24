@@ -313,7 +313,7 @@ CAccountsSettingsPaneView.prototype.addAccount = function ()
 			{
 				_.each(oResponse.Result.Items, function (oServerData) {
 					var oServer = new CServerModel(oServerData);
-					if (oServer.bOauthEnable)
+				if (oServer.bOauthEnable && (oServer.sOauthType !== 'gmail' || Settings.GmailConnectorConfigured))
 					{
 						aOAuthOptions.push({
 							'Name': oServer.sOauthName,

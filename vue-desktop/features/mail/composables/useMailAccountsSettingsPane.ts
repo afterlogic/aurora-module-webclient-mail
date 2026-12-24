@@ -3,6 +3,7 @@ import { computed, watch } from 'vue'
 import { useModal } from '@/commons/composables/useModal'
 import { t } from '@/commons/i18n/i18n'
 import { resolveWebclientActionUrl } from '@/commons/utils/resolveWebclientActionUrl'
+import { getBoolSetting } from '@/commons/utils/settings'
 import { getStaticAssetUrl } from '@/commons/utils/staticAssetUrl'
 
 import {
@@ -253,9 +254,10 @@ export function useMailAccountsSettingsPane() {
   function buildOAuthOptions(): MailOAuthServerOption[] {
     const servers = mailServersQuery.data.value ?? []
     const options: MailOAuthServerOption[] = []
+    const gmailConnectorConfigured = getBoolSetting('GMailConnector.Configured', false)
 
     for (const server of servers) {
-      if (server.OAuthEnable) {
+      if (server.OAuthEnable && (server.OAuthType !== 'gmail' || gmailConnectorConfigured)) {
         options.push({
           Name: server.OAuthName,
           Type: server.OAuthType,
