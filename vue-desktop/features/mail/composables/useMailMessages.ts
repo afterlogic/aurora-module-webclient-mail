@@ -36,17 +36,12 @@ import {
   getThreadCheckedUids,
 } from '../utils/mailMessageThreads'
 import {
-  applyFolderTransferCountsDelta,
   collectMailMessagesQueryKeys,
-  collectRawMessagesForTransfer,
   discardInactiveFlaggedMailMessageLists,
   getMailMessagesQueryKey,
   groupShortUidsByFolder,
   invalidateMailMessagesAfterFolderTransfer,
-  optimisticallyAddMessagesToDestinationFolderCache,
-  removeMessagesFromMailMessagesCache,
   restoreMailMessagesCache,
-  restoreOptimisticMoveDestinationCache,
   setMessagesFlaggedInMailMessagesCache,
   snapshotMailMessagesCache,
   whenMailMessageListFetchesSettle,
@@ -74,9 +69,8 @@ import {
 import { useMailMessageSearch } from './useMailMessageSearch'
 import { useMailMessageSelection } from './useMailMessageSelection'
 import { useMailMessageThreads } from './useMailMessageThreads'
-import { useMailMessageToolbar } from './useMailMessageToolbar'
+import { useMailMessageToolbar, type SelectAfterRemoval } from './useMailMessageToolbar'
 import { useCopyMessagesMutation } from '../queries/copyMailMessages.mutation'
-import { useMoveMessagesMutation } from '../queries/moveMailMessages.mutation'
 import { useSetMessageFlaggedMutation } from '../queries/setMessageFlagged.mutation'
 import { useMailMessageKeyboardNavigation } from './useMailMessageKeyboardNavigation'
 import { useMailLayoutMode } from './useMailLayoutMode'
@@ -93,7 +87,6 @@ export function useMailMessages() {
   const moduleSettings = computed(() => settingsStore.mailModuleSettings)
   const { folderTree, routeState, unifiedMailboxInboxFolders } = useMailFolders()
   const setFlaggedMutation = useSetMessageFlaggedMutation()
-  const moveMessagesMutation = useMoveMessagesMutation()
   const copyMessagesMutation = useCopyMessagesMutation()
   const { triggerFolderReceivedAnim } = useMailFolderReceivedAnim()
 
@@ -489,6 +482,7 @@ export function useMailMessages() {
     selectedUid,
     isEmptyList,
     clearChecked,
+    prepareSelectionAfterRemoval,
     triggerFolderReceivedAnim,
     unifiedMailboxInboxFolders,
   })
@@ -515,9 +509,8 @@ export function useMailMessages() {
       return
     }
 
-    triggerFolderReceivedAnim(toFolder)
-
     if (copy) {
+      triggerFolderReceivedAnim(toFolder)
       const grouped = groupShortUidsByFolder(longUids)
 
       await Promise.all(
@@ -540,56 +533,10 @@ export function useMailMessages() {
       return
     }
 
-    const longUidSet = new Set(longUids)
-    const queryKey = getMailMessagesQueryKey(queryParams.value)
-    const snapshot = queryKey ? snapshotMailMessagesCache(queryClient, queryKey) : null
-    const fromFolders = Object.keys(groupShortUidsByFolder(longUids))
-    const rawMessages = collectRawMessagesForTransfer(
-      queryClient,
-      accountId,
-      longUids,
-      fromFolders,
-      baseMessages.value,
-    )
-    const destinationSnapshots = optimisticallyAddMessagesToDestinationFolderCache(
-      queryClient,
-      accountId,
-      toFolder,
-      rawMessages,
-    )
-
-    if (queryKey) {
-      removeMessagesFromMailMessagesCache(queryClient, queryKey, longUidSet, accountId)
-    }
-
     try {
-      const grouped = groupShortUidsByFolder(longUids)
-
-      await Promise.all(
-        Object.entries(grouped).map(([folderName, shortUids]) =>
-          moveMessagesMutation.mutateAsync({
-            AccountID: accountId,
-            Folder: folderName,
-            ToFolder: toFolder,
-            Uids: shortUids,
-          }),
-        ),
-      )
-
-      applyFolderTransferCountsDelta(longUids, toFolder, baseMessages.value)
-      clearChecked()
-      await invalidateMailMessagesAfterFolderTransfer(
-        queryClient,
-        accountId,
-        toFolder,
-        fromFolders,
-      )
+      await toolbar.moveUidsToFolder(toFolder, longUids)
     } catch {
-      if (queryKey && snapshot) {
-        restoreMailMessagesCache(queryClient, queryKey, snapshot)
-      }
-
-      restoreOptimisticMoveDestinationCache(queryClient, destinationSnapshots)
+      // The move handler restores the list and the mutation reports the error.
     }
   }
 
@@ -607,7 +554,7 @@ export function useMailMessages() {
 
   watch([currentAccountId, () => routeState.value.folderFullName], cancelMessageDrag)
 
-  function navigateToMessage(longUid: string): void {
+  function navigateToMessage(longUid: string, replace = false) {
     const account = currentAccount.value
 
     if (!account) {
@@ -616,7 +563,7 @@ export function useMailMessages() {
 
     const accountHash = getAccountHash(account.AccountID, account.Email)
 
-    void router.push(
+    return router[replace ? 'replace' : 'push'](
       buildMailboxPath(accountHash, routeState.value.folderFullName, {
         filters: routeState.value.filters,
         sortBy:
@@ -634,11 +581,51 @@ export function useMailMessages() {
     )
   }
 
+  function prepareSelectionAfterRemoval(removedUids: ReadonlySet<string>): SelectAfterRemoval | undefined {
+    const selected = routeState.value.uid
+    if (!removedUids.has(selected)) {
+      return
+    }
+
+    const route = router.currentRoute.value
+    const visibleUids = displayMessages.value.map((message) => message.longUid)
+    const selectedIndex = visibleUids.indexOf(selected)
+    const candidates = selectedIndex < 0
+      ? []
+      : [
+          ...visibleUids.slice(selectedIndex + 1),
+          ...visibleUids.slice(0, selectedIndex).reverse(),
+        ].filter((uid) => !removedUids.has(uid))
+
+    return (optimistic = false) => {
+      if (router.currentRoute.value !== route) {
+        return
+      }
+
+      const nextUid = optimistic
+        ? candidates[0]
+        : candidates.find((uid) => displayMessages.value.some((message) => message.longUid === uid))
+      const navigation = navigateToMessage(nextUid ?? '', optimistic)
+      if (!optimistic || !navigation) {
+        return
+      }
+
+      const openedRoute = navigation.then(
+        (failure) => failure ? null : router.currentRoute.value,
+        () => null,
+      )
+      return async () => {
+        const current = await openedRoute
+        if (current && router.currentRoute.value === current) {
+          await router.replace(route.fullPath)
+        }
+      }
+    }
+  }
+
   if (!isNewTabAppEntry()) {
     onScopeDispose(onMessageRemovedInPopup((longUid) => {
-      if (routeState.value.uid === longUid) {
-        navigateToMessage('')
-      }
+      prepareSelectionAfterRemoval(new Set([longUid]))?.()
     }))
   }
 

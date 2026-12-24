@@ -643,8 +643,11 @@ export async function invalidateMailMessagesAfterFolderTransfer(
   accountId: number,
   toFolder: string,
   fromFolders: string[] = [],
+  refreshFolderCounts = true,
 ): Promise<void> {
-  await invalidateFolderQueries(queryClient)
+  if (refreshFolderCounts) {
+    await invalidateFolderQueries(queryClient)
+  }
 
   const folders = new Set([toFolder, ...fromFolders].filter((folder) => folder !== ''))
 

@@ -33,9 +33,9 @@ function updateMessageLists({ accountId, folder, uid, destinationFolder }: Remov
 export function onMessageRemovedInPopup(onRemoved: (longUid: string) => void): () => void {
   const channel = new BroadcastChannel(MESSAGE_REMOVED_EVENT)
   channel.onmessage = ({ data }: MessageEvent<RemovedMessage>) => {
-    updateMessageLists(data)
     const { accountId, folder, uid } = data
     onRemoved(buildMessageLongUid(accountId, folder, uid))
+    updateMessageLists(data)
   }
   return () => channel.close()
 }

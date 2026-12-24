@@ -48,6 +48,8 @@ import { useMoveMessagesMutation } from '../queries/moveMailMessages.mutation'
 import { useSetAllMessagesSeenMutation } from '../queries/setAllMessagesSeen.mutation'
 import { useSetMessagesSeenMutation } from '../queries/setMessagesSeen.mutation'
 
+export type SelectAfterRemoval = (optimistic?: boolean) => (() => Promise<void>) | undefined
+
 interface MailMessageToolbarDeps {
   routeState: ReturnType<typeof useMailFolders>['routeState']
   folderTree: ReturnType<typeof useMailFolders>['folderTree']
@@ -60,6 +62,7 @@ interface MailMessageToolbarDeps {
   selectedUid: { value: string }
   isEmptyList: { value: boolean }
   clearChecked: () => void
+  prepareSelectionAfterRemoval: (removedUids: ReadonlySet<string>) => SelectAfterRemoval | undefined
   triggerFolderReceivedAnim: (folderKey: string) => void
   unifiedMailboxInboxFolders: ReturnType<typeof useMailFolders>['unifiedMailboxInboxFolders']
 }
@@ -172,6 +175,7 @@ export function useMailMessageToolbar(deps: MailMessageToolbarDeps) {
       transferToFolder?: string
       transferFromFolders?: string[]
       transferLongUids?: string[]
+      selectAfterRemoval?: SelectAfterRemoval
     },
   ): Promise<void> {
     const queryKey = messagesQueryKey.value
@@ -179,9 +183,10 @@ export function useMailMessageToolbar(deps: MailMessageToolbarDeps) {
 
     if (!queryKey || accountId == null) {
       await request()
+      options?.selectAfterRemoval?.()
 
       if (options?.transferToFolder && deps.currentAccountId.value != null) {
-        await invalidateMailMessagesAfterFolderTransfer(
+        void invalidateMailMessagesAfterFolderTransfer(
           queryClient,
           deps.currentAccountId.value,
           options.transferToFolder,
@@ -194,6 +199,7 @@ export function useMailMessageToolbar(deps: MailMessageToolbarDeps) {
 
     const snapshot = snapshotMailMessagesCache(queryClient, queryKey)
     let destinationSnapshots = new Map<MailMessagesQueryKey, RawMessageCollection>()
+    let restoreSelection: (() => Promise<void>) | undefined
 
     beginOptimisticFolderCountChange()
 
@@ -216,6 +222,7 @@ export function useMailMessageToolbar(deps: MailMessageToolbarDeps) {
       }
 
       applyOptimistic(accountId)
+      restoreSelection = options?.selectAfterRemoval?.(true)
       await request()
 
       if (options?.transferToFolder && options.transferLongUids?.length) {
@@ -228,20 +235,21 @@ export function useMailMessageToolbar(deps: MailMessageToolbarDeps) {
     } catch {
       restoreMailMessagesCache(queryClient, queryKey, snapshot)
       restoreOptimisticMoveDestinationCache(queryClient, destinationSnapshots)
+      await restoreSelection?.()
       throw new Error('Mail message action failed')
     } finally {
-      if (
-        finishOptimisticFolderCountChange() &&
-        deps.currentAccountId.value != null
-      ) {
+      const refreshFolderCounts = finishOptimisticFolderCountChange()
+      if (deps.currentAccountId.value != null) {
         if (options?.transferToFolder) {
-          await invalidateMailMessagesAfterFolderTransfer(
+          // Reconcile the lists without delaying navigation to the next message.
+          void invalidateMailMessagesAfterFolderTransfer(
             queryClient,
-            deps.currentAccountId.value,
+            accountId,
             options.transferToFolder,
             options.transferFromFolders ?? [],
+            refreshFolderCounts,
           )
-        } else {
+        } else if (refreshFolderCounts) {
           await invalidateFolderQueries(queryClient)
         }
       }
@@ -425,6 +433,7 @@ export function useMailMessageToolbar(deps: MailMessageToolbarDeps) {
 
     const longUidSet = new Set(uids)
     const transferToFolder = !permanentDelete && trashFolder ? trashFolder.fullName : undefined
+    const selectAfterRemoval = deps.prepareSelectionAfterRemoval(longUidSet)
 
     await withOptimisticMessagesUpdate(
       (resolvedAccountId) => {
@@ -463,13 +472,12 @@ export function useMailMessageToolbar(deps: MailMessageToolbarDeps) {
           ),
         )
       },
-      transferToFolder
-        ? {
-            transferToFolder,
-            transferFromFolders: Object.keys(groupShortUidsByFolder(uids)),
-            transferLongUids: uids,
-          }
-        : undefined,
+      {
+        transferToFolder,
+        transferFromFolders: Object.keys(groupShortUidsByFolder(uids)),
+        transferLongUids: uids,
+        selectAfterRemoval,
+      },
     )
 
     deps.clearChecked()
@@ -479,16 +487,17 @@ export function useMailMessageToolbar(deps: MailMessageToolbarDeps) {
     await deleteUids(checkedOrSelectedUids.value)
   }
 
-  async function onMoveToFolder(toFolder: string): Promise<void> {
+  async function moveUidsToFolder(toFolder: string, uids: string[]): Promise<void> {
     const accountId = deps.currentAccountId.value
+    const movedUids = uids.filter((uid) => parseMessageLongUid(uid).folder !== toFolder)
 
-    if (accountId == null || toFolder === '') {
+    if (accountId == null || toFolder === '' || movedUids.length === 0) {
       return
     }
 
-    const longUidSet = new Set(checkedOrSelectedUids.value)
-    const movedUids = checkedOrSelectedUids.value
-    const fromFolders = Object.keys(groupShortUidsByFolder(movedUids))
+    const longUidSet = new Set(movedUids)
+    const grouped = groupShortUidsByFolder(movedUids)
+    const selectAfterRemoval = deps.prepareSelectionAfterRemoval(longUidSet)
 
     deps.triggerFolderReceivedAnim(toFolder)
 
@@ -503,8 +512,6 @@ export function useMailMessageToolbar(deps: MailMessageToolbarDeps) {
         removeMessagesFromMailMessagesCache(queryClient, queryKey, longUidSet, resolvedAccountId)
       },
       async () => {
-        const grouped = groupShortUidsByFolder(movedUids)
-
         await Promise.all(
           Object.entries(grouped).map(([folderName, shortUids]) =>
             moveMessagesMutation.mutateAsync({
@@ -518,12 +525,17 @@ export function useMailMessageToolbar(deps: MailMessageToolbarDeps) {
       },
       {
         transferToFolder: toFolder,
-        transferFromFolders: fromFolders,
+        transferFromFolders: Object.keys(grouped),
         transferLongUids: movedUids,
+        selectAfterRemoval,
       },
     )
 
     deps.clearChecked()
+  }
+
+  async function onMoveToFolder(toFolder: string): Promise<void> {
+    await moveUidsToFolder(toFolder, checkedOrSelectedUids.value)
   }
 
   async function onCopyToFolder(toFolder: string): Promise<void> {
@@ -711,6 +723,7 @@ export function useMailMessageToolbar(deps: MailMessageToolbarDeps) {
     onMarkAllRead,
     onDelete,
     onMoveToFolder,
+    moveUidsToFolder,
     onCopyToFolder,
     onSpam,
     onNotSpam,
