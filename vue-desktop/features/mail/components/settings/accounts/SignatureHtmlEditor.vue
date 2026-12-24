@@ -147,38 +147,4 @@ defineExpose({
   min-height: 180px;
   width: 100%;
 }
-
-.signature_html_editor :deep(.note-editor.note-frame),
-.signature_html_editor :deep(.note-editor.note-airframe) {
-  background: #ffffff;
-  border: 1px solid #e2e2e2;
-  border-radius: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 180px;
-  overflow: hidden;
-}
-
-.signature_html_editor :deep(.note-toolbar) {
-  background: #f7f7f7;
-  border-bottom: 1px solid #e2e2e2;
-}
-
-.signature_html_editor :deep(.note-editing-area) {
-  background: #ffffff;
-  flex: 1;
-  min-height: 0;
-}
-
-.signature_html_editor :deep(.note-editable) {
-  background: #ffffff !important;
-  font-family: Tahoma, sans-serif;
-  font-size: 13pt;
-  min-height: 140px;
-}
-
-.signature_html_editor :deep(.note-editable[contenteditable='false']) {
-  background-color: #ffffff !important;
-  opacity: 0.4;
-}
 </style>

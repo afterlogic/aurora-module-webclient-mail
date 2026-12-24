@@ -191,7 +191,6 @@
 
 	.html_editor {
 		padding: 0 11px 21px;
-		color: black;
 		height: 100%;
 	}
 
@@ -247,109 +246,9 @@
 			}
 		}
 
-		.note-editor.dragover .note-dropzone {
-			.box-sizing;
-
-			background: #fffdd6 !important;
-			bottom: 0 !important;
-			color: #d3b910;
-			display: block !important;
-			height: auto !important;
-			left: 0 !important;
-			opacity: 0.5 !important;
-			padding: 11px;
-			right: 0 !important;
-			top: 0 !important;
-			width: auto !important;
-		}
-
-		.note-editor .note-dropzone {
-			.note-dropzone-message {
-				.box-sizing;
-
-				border: 3px dashed #e2da36;
-				border-radius: 5px;
-				color: transparent;
-				display: block !important;
-				font-size: 0;
-				font-weight: normal;
-				height: 100%;
-				width: 100%;
-			}
-
-			&.hover {
-				color: #d3b910;
-			}
-		}
-
-		&.plaintext_mode,
-		&.edit_source_mode {
-			.note-toolbar {
-				opacity: 0.4;
-				pointer-events: none;
-			}
-
-			.note-toolbar .note-view {
-				opacity: 1;
-				pointer-events: all;
-			}
-		}
-
-		&.plaintext_mode {
-			.note-editing-area {
-				display: none;
-			}
-
-			.note-editor.note-frame {
-				flex: 0 0 auto;
-				min-height: 0;
-			}
-
-			.compose_editor__plaintext {
-				flex: 1;
-				min-height: 140px;
-			}
-		}
-
-		.note-editable img {
-			cursor: pointer;
-		}
-
-		.note-editor.note-frame {
-			border: 1px solid #e2e2e2;
-			border-radius: 0;
-			display: flex;
+		&.plaintext_mode .compose_editor__plaintext {
 			flex: 1;
-			flex-direction: column;
-			min-height: 180px;
-			overflow: hidden;
-		}
-
-		// Summernote keeps .note-statusbar even with disableResizeEditor
-		// (only locks resize grips) — hide the leftover gray strip.
-		.note-statusbar {
-			display: none;
-		}
-
-		.note-toolbar {
-			background: #f7f7f7;
-			border-bottom: 1px solid #e2e2e2;
-		}
-
-		.note-editing-area {
-			flex: 1;
-			min-height: 0;
-		}
-
-		.note-editable {
-			font-family: Tahoma, sans-serif;
-			font-size: 13pt;
 			min-height: 140px;
-		}
-
-		.note-placeholder {
-			font-family: Tahoma, sans-serif;
-			font-size: 13pt;
 		}
 
 		.plaintext {
@@ -382,10 +281,6 @@
 	table.fields {
 		width: 100%;
 		border-collapse: collapse;
-
-		& > tbody > tr > td {
-			border-bottom: 1px solid #e2e2e2;
-		}
 
 		table {
 			width: 100%;
@@ -613,22 +508,6 @@
 			padding: 20px;
 		}
 	}
-}
-
-// Summernote appends backdrop to body (z-index 1040) but compose popup is z-index 1000.
-// With dialogsInBody, modals also mount on body and must sit above the backdrop.
-body > .note-modal.open {
-	z-index: 1050;
-}
-
-body > .note-modal-backdrop.open {
-	z-index: 1040;
-}
-
-// Avoid stacking two dimmed overlays when the link dialog is open in compose popup mode.
-body:has(> .note-modal-backdrop.open) .compose_popup.visible .mask {
-	opacity: 0 !important;
-	pointer-events: none;
 }
 
 .compose_popup {
