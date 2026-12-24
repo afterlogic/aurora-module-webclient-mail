@@ -6,6 +6,7 @@ import {
   formatMailViewerFullDate,
   formatMailViewerMidDate,
 } from '@/features/mail/utils/formatMailViewerDate'
+import { buildMessageBodyHtml } from '@/features/mail/utils/mailMessageBodyHtml'
 import type { MailMessageFull } from '@/features/mail/utils/mailMessageFull'
 
 import { ReplyType, type ReplyTypeValue } from '../config/replyTypes'
@@ -284,7 +285,7 @@ export function getDraftDataFromMessage(message: MailMessageFull): ComposeReplyD
     cc: formatAddressListFull(message.cc),
     bcc: formatAddressListFull(message.bcc),
     subject: message.subject,
-    body: message.html,
+    body: buildMessageBodyHtml({ ...message, showExternals: false, inlineOnly: true }),
     isHtml: !message.isPlain,
     attachments: message.attachments.map((attachment, index) =>
       mailAttachmentToComposeAttachment(attachment, `draft-${attachment.hash || index}`),
