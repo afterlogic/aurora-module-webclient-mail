@@ -206,9 +206,9 @@ export function useComposeMessageLoad(form: ComposeFormApi): void {
     { immediate: true },
   )
 
-  function focusAfterFilling(): void {
-    void Promise.resolve().then(() => {
-      switch (form.focusedField.value) {
+  function focusAfterFilling(defaultField: 'to' | 'body' = 'to'): void {
+    void nextTick(() => {
+      switch (form.focusedField.value || defaultField) {
         case 'cc':
           form.showCc()
           break
@@ -228,6 +228,16 @@ export function useComposeMessageLoad(form: ComposeFormApi): void {
       }
     })
   }
+
+  watch(
+    [() => composePopupStore.openGeneration, () => composeRoute.value.mode],
+    ([, mode]) => {
+      if (mode === 'new') {
+        focusAfterFilling()
+      }
+    },
+    { immediate: true },
+  )
 
   function notifyAfterPopulatingMessage(
     isDraft: boolean,
@@ -779,7 +789,8 @@ export function useComposeMessageLoad(form: ComposeFormApi): void {
         route.routeType === ReplyType.Resend ? message.sensitivity : 0,
       )
       commitLoadedSnapshot()
-      focusAfterFilling()
+      const isReply = route.routeType === ReplyType.Reply || route.routeType === ReplyType.ReplyAll
+      focusAfterFilling(isReply ? 'body' : 'to')
       emitMessageLoadedEvent(resolvedAccountId, message.folder, message.uid)
     },
     { immediate: true },
