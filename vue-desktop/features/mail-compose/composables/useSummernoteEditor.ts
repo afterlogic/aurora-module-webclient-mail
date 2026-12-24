@@ -6,7 +6,8 @@ import {
   type Ref,
 } from 'vue'
 
-import 'summernote/dist/summernote-lite.css'
+import '@/features/editor-summernote/summernote.css'
+import '@/features/editor-summernote/styles.less'
 import 'summernote/dist/summernote-lite.js'
 
 import type { ComposeEditorSettings } from '@/commons/store'

@@ -302,7 +302,7 @@ onBeforeUnmount(() => {
     @drop.prevent="onDrop"
   >
     <div
-      class="html_editor compose_editor"
+      class="html_editor html_editor__summernote compose_editor"
       :class="editorWrapperClass"
       data-test-id="mail-compose-body"
     >
