@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
+import AppScrollArea from '@/commons/components/AppScrollArea.vue'
 import { t } from '@/commons/i18n/i18n'
 
 import ComposeAttachmentItem from './ComposeAttachmentItem.vue'
@@ -105,27 +106,25 @@ function onFileInputChange(event: Event): void {
           />
         </div>
 
-        <div class="panel_center">
-          <div class="scroll-inner">
-            <div class="items_list">
-              <span
-                v-if="allowDragNDrop && notInlineAttachments.length === 0"
-                class="list_notification"
-              >
-                {{ t('MAILWEBCLIENT/INFO_TO_ATTACH_DRAGNDROP') }}
-              </span>
+        <AppScrollArea always-show-scrollbar>
+          <div class="items_list">
+            <span
+              v-if="allowDragNDrop && notInlineAttachments.length === 0"
+              class="list_notification"
+            >
+              {{ t('MAILWEBCLIENT/INFO_TO_ATTACH_DRAGNDROP') }}
+            </span>
 
-              <div class="attachments_container">
-                <ComposeAttachmentItem
-                  v-for="attachment in notInlineAttachments"
-                  :key="attachment.uploadUid"
-                  :attachment="attachment"
-                  @remove="removeAttachment"
-                />
-              </div>
+            <div class="attachments_container">
+              <ComposeAttachmentItem
+                v-for="attachment in notInlineAttachments"
+                :key="attachment.uploadUid"
+                :attachment="attachment"
+                @remove="removeAttachment"
+              />
             </div>
           </div>
-        </div>
+        </AppScrollArea>
       </div>
 
       <div
