@@ -56,6 +56,19 @@ const wrapperRef = ref<HTMLElement | null>(null)
 const inputRef = ref<HTMLInputElement | null>(null)
 const fakeSpanRef = ref<HTMLSpanElement | null>(null)
 const draftValue = ref('')
+const editedRecipient = ref<ComposeRecipient | null>(null)
+let draftBeforeEdit = ''
+const editedIndex = computed(() => props.modelValue.findIndex(
+  (recipient) => recipient.email === editedRecipient.value?.email,
+))
+const recipientRows = computed(() => {
+  const rows = props.modelValue.map((recipient, index) => ({ recipient, index }))
+  const inputRow = { recipient: null, index: -1 }
+  const index = editedIndex.value
+  return index < 0
+    ? [...rows, inputRow]
+    : [...rows.slice(0, index), inputRow, ...rows.slice(index + 1)]
+})
 const activeSuggestionIndex = ref(-1)
 const selectedCapsuleIndex = ref(-1)
 const pickingSuggestion = ref(false)
@@ -109,7 +122,10 @@ function isRecipientValid(recipient: ComposeRecipient): boolean {
 function hasRecipient(email: string): boolean {
   const normalizedEmail = email.toLowerCase()
 
-  return props.modelValue.some((recipient) => recipient.email.toLowerCase() === normalizedEmail)
+  return props.modelValue.some(
+    (recipient, index) =>
+      index !== editedIndex.value && recipient.email.toLowerCase() === normalizedEmail,
+  )
 }
 
 function emitRecipients(recipients: ComposeRecipient[]): void {
@@ -165,67 +181,54 @@ function buildRecipientFromValue(value: string): ComposeRecipient | null {
   }
 }
 
-function addRecipientFromValue(value: string): boolean {
-  const recipient = buildRecipientFromValue(value)
-
-  if (!recipient) {
-    return false
+function addRecipients(additions: ComposeRecipient[]): void {
+  if (additions.length === 0) {
+    return
   }
 
-  emitRecipients([...props.modelValue, recipient])
-  return true
+  const recipients = [...props.modelValue]
+  const index = editedIndex.value
+  recipients.splice(index < 0 ? recipients.length : index, index < 0 ? 0 : 1, ...additions)
+  emitRecipients(recipients)
 }
 
 function addRecipientsFromText(value: string, allowInvalid = false): void {
-  const parsedRecipients = getArrayRecipients(value, allowInvalid)
-  const nextRecipients = [...props.modelValue]
-
-  for (const recipient of parsedRecipients) {
+  const additions: ComposeRecipient[] = []
+  for (const recipient of getArrayRecipients(value, allowInvalid)) {
     const email = recipient.email || recipient.fullEmail.trim()
-
-    if (!allowInvalid && !isCorrectEmail(email)) {
+    if (!email || (!allowInvalid && !isCorrectEmail(email))) {
+      continue
+    }
+    if (hasRecipient(email)
+      || additions.some((entry) => entry.email.toLowerCase() === email.toLowerCase())) {
       continue
     }
 
-    if (email === '') {
-      continue
-    }
-
-    if (nextRecipients.some((entry) => entry.email.toLowerCase() === email.toLowerCase())) {
-      continue
-    }
-
-    nextRecipients.push({
+    additions.push({
       name: recipient.name,
       email,
       fullEmail: recipient.fullEmail || email,
     })
   }
+  addRecipients(additions)
+}
 
-  if (nextRecipients.length !== props.modelValue.length) {
-    emitRecipients(nextRecipients)
-  }
+function finishEdit(): void {
+  draftValue.value = editedRecipient.value ? draftBeforeEdit : ''
+  editedRecipient.value = null
+  draftBeforeEdit = ''
+  selectedCapsuleIndex.value = -1
 }
 
 function commitDraft(): void {
-  const trimmedDraft = draftValue.value.trim()
-
-  if (trimmedDraft === '') {
-    return
-  }
-
-  const recipient = buildRecipientFromValue(trimmedDraft)
-
+  const recipient = buildRecipientFromValue(draftValue.value)
   if (recipient && isRecipientValid(recipient)) {
-    if (!hasRecipient(recipient.email)) {
-      emitRecipients([...props.modelValue, recipient])
+    if (recipient.fullEmail !== editedRecipient.value?.fullEmail) {
+      addRecipients([recipient])
     }
-
-    draftValue.value = ''
-    selectedCapsuleIndex.value = -1
-    void nextTick(() => {
-      resizeInput()
-    })
+    finishEdit()
+  } else if (editedRecipient.value) {
+    finishEdit()
   }
 }
 
@@ -239,6 +242,10 @@ function removeRecipient(index: number): void {
   }
 }
 
+function setInputRef(element: unknown): void {
+  inputRef.value = element instanceof HTMLInputElement ? element : null
+}
+
 function focusInput(): void {
   inputRef.value?.focus()
 }
@@ -250,6 +257,26 @@ function focus(): void {
 function selectCapsule(index: number): void {
   selectedCapsuleIndex.value = index
   focusInput()
+}
+
+function editRecipient(recipient: ComposeRecipient): void {
+  if (props.disabled) {
+    return
+  }
+
+  if (editedRecipient.value) {
+    commitDraft()
+  }
+  draftBeforeEdit = draftValue.value
+  editedRecipient.value = recipient
+  draftValue.value = recipient.fullEmail
+  selectedCapsuleIndex.value = -1
+  activeSuggestionIndex.value = -1
+  closeSuggestions()
+  void nextTick(() => {
+    focusInput()
+    inputRef.value?.select()
+  })
 }
 
 function onContainerClick(event: MouseEvent): void {
@@ -298,7 +325,7 @@ function onInputBlur(): void {
   }
 
   window.setTimeout(() => {
-    if (pickingSuggestion.value) {
+    if (pickingSuggestion.value || document.activeElement === inputRef.value) {
       return
     }
 
@@ -319,6 +346,14 @@ function onSuggestionMouseUp(): void {
 
 function onInputKeydown(event: KeyboardEvent): void {
   if (props.disabled) {
+    return
+  }
+
+  if (event.key === 'Escape' && editedRecipient.value) {
+    event.preventDefault()
+    event.stopPropagation()
+    finishEdit()
+    closeSuggestions()
     return
   }
 
@@ -384,7 +419,7 @@ function onInputKeydown(event: KeyboardEvent): void {
     return
   }
 
-  if (event.key === 'Backspace' && draftValue.value === '') {
+  if (event.key === 'Backspace' && !editedRecipient.value && draftValue.value === '') {
     if (selectedCapsuleIndex.value >= 0) {
       event.preventDefault()
       removeRecipient(selectedCapsuleIndex.value)
@@ -411,11 +446,11 @@ function onPaste(event: ClipboardEvent): void {
   }
 
   event.preventDefault()
-  addRecipientsFromText(`${draftValue.value}${pastedText}`, true)
-  draftValue.value = ''
-  void nextTick(() => {
-    resizeInput()
-  })
+  const draft = draftValue.value
+  const start = inputRef.value?.selectionStart ?? draft.length
+  const end = inputRef.value?.selectionEnd ?? start
+  addRecipientsFromText(draft.slice(0, start) + pastedText + draft.slice(end), true)
+  finishEdit()
 }
 
 function selectSuggestion(item: ContactSuggestionItem | undefined): void {
@@ -431,20 +466,19 @@ function selectSuggestion(item: ContactSuggestionItem | undefined): void {
     const recipient = recipientFromSuggestion(item)
 
     if (!hasRecipient(recipient.email) && recipient.email !== '') {
-      emitRecipients([...props.modelValue, recipient])
-    } else if (item.value.trim() !== '') {
-      addRecipientFromValue(item.value)
+      addRecipients([recipient])
+    } else {
+      const fallback = buildRecipientFromValue(item.value)
+      if (fallback) {
+        addRecipients([fallback])
+      }
     }
   }
 
-  draftValue.value = ''
+  finishEdit()
   activeSuggestionIndex.value = -1
-  selectedCapsuleIndex.value = -1
   closeSuggestions()
-  void nextTick(() => {
-    resizeInput()
-    focusInput()
-  })
+  void nextTick(focusInput)
 }
 
 function getSuggestionItemClass(item: ContactSuggestionItem): Record<string, boolean> {
@@ -508,56 +542,63 @@ defineExpose({
     <div class="inputosaurus_scroll">
       <div class="scroll-inner">
         <ul class="inputosaurus-container" @click="onContainerClick">
-          <li
-            v-for="(recipient, index) in modelValue"
-            :key="`${recipientKey(recipient)}-${index}`"
-            class="address_capsule"
-            :class="getCapsuleClass(recipient, index)"
-            @click.stop="selectCapsule(index)"
+          <template
+            v-for="{ recipient, index } in recipientRows"
+            :key="recipient ? recipientKey(recipient) : -1"
           >
-            <a
-              href="#"
-              class="ficon"
-              :title="t('COREWEBCLIENT/ACTION_DELETE_ADDRESS')"
-              @click.prevent="removeRecipient(index)"
-            >&#x2716;</a>
-            <span>{{ recipient.fullEmail }}</span>
-            <span
-              v-if="recipient.hasKey"
-              class="address_capsule_key address_capsule_key_unset"
-            ></span>
-            <span
-              v-if="recipient.hasKey && recipient.encryptMessage"
-              class="address_capsule_key address_capsule_key_encrypt"
-              :title="t('MAILWEBCLIENT/HINT_MESSAGE_ENCRYPT_WITH_KEY')"
-            ></span>
-            <span
-              v-else-if="recipient.hasKey"
-              class="address_capsule_key address_capsule_key_not_encrypt"
-            ></span>
-            <span
-              v-if="recipient.hasKey && recipient.signMessage"
-              class="address_capsule_key address_capsule_key_sign"
-              :title="t('MAILWEBCLIENT/HINT_MESSAGE_SIGN_WITH_KEY')"
-            ></span>
-          </li>
-          <li class="inputosaurus-input inputosaurus-required">
-            <input
-              ref="inputRef"
-              :value="draftValue"
-              type="text"
-              spellcheck="false"
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="off"
-              :tabindex="tabindex"
-              @input="onInput"
-              @focus="onInputFocus"
-              @blur="onInputBlur"
-              @keydown="onInputKeydown"
-              @paste="onPaste"
-            />
-          </li>
+            <li
+              v-if="recipient"
+              class="address_capsule"
+              :class="getCapsuleClass(recipient, index)"
+              @click.stop="selectCapsule(index)"
+              @dblclick.stop.prevent="editRecipient(recipient)"
+            >
+              <a
+                href="#"
+                class="ficon"
+                :title="t('COREWEBCLIENT/ACTION_DELETE_ADDRESS')"
+                @click.stop.prevent="removeRecipient(index)"
+                @dblclick.stop
+              >&#x2716;</a>
+              <span>{{ recipient.fullEmail }}</span>
+              <span
+                v-if="recipient.hasKey"
+                class="address_capsule_key address_capsule_key_unset"
+              ></span>
+              <span
+                v-if="recipient.hasKey && recipient.encryptMessage"
+                class="address_capsule_key address_capsule_key_encrypt"
+                :title="t('MAILWEBCLIENT/HINT_MESSAGE_ENCRYPT_WITH_KEY')"
+              ></span>
+              <span
+                v-else-if="recipient.hasKey"
+                class="address_capsule_key address_capsule_key_not_encrypt"
+              ></span>
+              <span
+                v-if="recipient.hasKey && recipient.signMessage"
+                class="address_capsule_key address_capsule_key_sign"
+                :title="t('MAILWEBCLIENT/HINT_MESSAGE_SIGN_WITH_KEY')"
+              ></span>
+            </li>
+            <li v-else class="inputosaurus-input inputosaurus-required">
+              <input
+                :ref="setInputRef"
+                :data-compose-recipient-editing="editedRecipient ? '' : undefined"
+                :value="draftValue"
+                type="text"
+                spellcheck="false"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                :tabindex="tabindex"
+                @input="onInput"
+                @focus="onInputFocus"
+                @blur="onInputBlur"
+                @keydown="onInputKeydown"
+                @paste="onPaste"
+              />
+            </li>
+          </template>
           <li class="inputosaurus-input-hidden inputosaurus-required">
             <input
               :id="inputId || undefined"

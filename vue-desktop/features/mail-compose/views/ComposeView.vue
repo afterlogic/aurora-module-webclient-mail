@@ -76,6 +76,9 @@ watch(() => composeForm.state.subject, updateBrowserTitle, { immediate: true })
 function onDocumentKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
     const target = event.target
+    if (target instanceof HTMLInputElement && target.hasAttribute('data-compose-recipient-editing')) {
+      return
+    }
 
     if (target instanceof HTMLInputElement && target.type.toLowerCase() === 'file') {
       target.blur()

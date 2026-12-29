@@ -32,6 +32,9 @@ export function useComposeHotkeys(options: ComposeHotkeysOptions): void {
 
     if (event.key === 'Escape') {
       const target = event.target
+      if (target instanceof HTMLInputElement && target.hasAttribute('data-compose-recipient-editing')) {
+        return
+      }
 
       if (
         target instanceof HTMLInputElement &&

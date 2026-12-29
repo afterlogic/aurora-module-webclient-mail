@@ -206,8 +206,12 @@ export function useSummernoteEditor(
       }
 
       suppressChange = true
-      $editor.value.summernote('code', html)
-      suppressChange = false
+      try {
+        $editor.value.summernote('code', html)
+        $editor.value.summernote('editor.commit')
+      } finally {
+        suppressChange = false
+      }
     },
     focus(): void {
       $editor.value?.summernote('focus')
@@ -302,8 +306,12 @@ export function useSummernoteEditor(
       }
     },
     clearUndoRedo(): void {
-      // Legacy CCrea.clearUndoRedo only clears the undo stack, it does not reset editor HTML.
-      // Summernote's `reset` command restores initial content and would wipe typed message text.
+      suppressChange = true
+      try {
+        $editor.value?.summernote('editor.commit')
+      } finally {
+        suppressChange = false
+      }
     },
   }
 

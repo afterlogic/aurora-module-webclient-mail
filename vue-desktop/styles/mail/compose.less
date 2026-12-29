@@ -246,6 +246,29 @@
 			}
 		}
 
+		&:not(.plaintext_mode) {
+			min-height: 0;
+
+			.note-editor.note-frame {
+				min-height: 0;
+			}
+
+			.note-editing-area {
+				display: flex;
+				flex: 1 1 0;
+				min-height: 0;
+			}
+
+			.note-editable,
+			.note-codable {
+				box-sizing: border-box;
+				flex: 1;
+				min-height: 0;
+				min-width: 0;
+				overflow: auto;
+			}
+		}
+
 		&.plaintext_mode .compose_editor__plaintext {
 			flex: 1;
 			min-height: 140px;
