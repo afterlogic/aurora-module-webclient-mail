@@ -1,7 +1,7 @@
 import { registerMailScheduledMessagesIntegration } from '@/features/mail-scheduled-messages/registerMailScheduledMessagesIntegration'
 import { registerMailSensitivityComposePlugin } from '@/features/mail-sensitivity/registerComposeSensitivityPlugin'
-import { registerOpenPgpFilesComposePlugin } from '@/features/openpgp-files/registerComposeSelfDestructPlugin'
-import { registerOpenPgpComposePlugin } from '@/features/openpgp/registerComposeOpenPgpPlugin'
+import { registerOpenPgpFilesComposePlugin } from '@/features/mail/openpgp/registerComposeSelfDestructPlugin'
+import { registerOpenPgpComposePlugin } from '@/features/mail/openpgp/registerComposeOpenPgpPlugin'
 import { registerParanoidEncryptionComposeIntegration } from '@/features/paranoid-encryption/registerComposeIntegration'
 
 import { registerFilesSendToComposeHandler } from './utils/composeFilesSendToMailIntegration'

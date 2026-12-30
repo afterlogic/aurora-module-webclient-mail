@@ -1,3 +1,5 @@
+import type { ComposeAttachment } from '@/commons/types/composeAttachment'
+
 import type { ComposeRouteTypeValue } from '../config/replyTypes'
 
 export type ComposeMode = 'new' | 'draft' | 'reply' | 'to' | 'data' | 'attachments'
@@ -21,27 +23,7 @@ export interface ComposeRoute {
   mode: ComposeMode
 }
 
-export interface ComposeAttachment {
-  uploadUid: string
-  tempName: string
-  fileName: string
-  mimeType: string
-  size: number
-  hash: string
-  cid: string
-  contentLocation: string
-  uploadStarted: boolean
-  uploaded: boolean
-  uploadError: boolean
-  linked: boolean
-  inline: boolean
-  statusText: string
-  progressPercent: number
-  visibleProgress: boolean
-  thumbnailUrl: string
-  viewUrl: string
-  downloadUrl: string
-}
+export type { ComposeAttachment } from '@/commons/types/composeAttachment'
 
 /** @deprecated Use ComposeAttachment */
 export type ComposeAttachmentDraft = ComposeAttachment

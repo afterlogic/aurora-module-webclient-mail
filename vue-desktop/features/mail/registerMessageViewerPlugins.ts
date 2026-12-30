@@ -3,7 +3,7 @@ import { registerContactsMessageViewerPlugin } from '@/features/contacts/registe
 import { registerMailSaveMessageAsPdfMessageViewerPlugin } from '@/features/mail-save-message-as-pdf/registerMessageViewerSaveAsPdfPlugin'
 import { registerMailScheduledMessagesMessageViewerPlugin } from '@/features/mail-scheduled-messages/registerMessageViewerScheduledPlugin'
 import { registerMailSensitivityMessageViewerPlugin } from '@/features/mail-sensitivity/registerMessageViewerSensitivityPlugin'
-import { registerOpenPgpMessageViewerPlugin } from '@/features/openpgp/registerMessageViewerOpenPgpPlugin'
+import { registerOpenPgpMessageViewerPlugin } from '@/features/mail/openpgp/registerMessageViewerOpenPgpPlugin'
 
 let messageViewerPluginsRegistered = false
 

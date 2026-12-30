@@ -1,3 +1,5 @@
+import { readBoolean as readBool } from '@/commons/utils/settings'
+
 import { getAccountHash } from './accountHash'
 import { isDefaultMailAccount } from './mailAccountsSettings'
 import type {
@@ -17,17 +19,8 @@ function readSection(raw: unknown): Record<string, unknown> {
   return {}
 }
 
-export function readBool(value: unknown, defaultValue: boolean): boolean {
-  if (value === true || value === 'true' || value === 'True') {
-    return true
-  }
+export { readBool }
 
-  if (value === false || value === 'false' || value === 'False') {
-    return false
-  }
-
-  return defaultValue
-}
 
 function readInt(value: unknown, defaultValue = 0): number {
   const parsed = typeof value === 'number' ? value : Number(value)

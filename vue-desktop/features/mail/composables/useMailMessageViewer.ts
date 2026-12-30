@@ -78,7 +78,7 @@ import { navigateToComposeReply, ReplyType } from '../utils/composeNavigation'
 import { getQuickReplyBridge } from '../utils/quickReplyBridge'
 import { setQuickReplyPendingData } from '../utils/quickReplyPendingData'
 import { useMailMessageSensitivity } from '@/features/mail-sensitivity/composables/useMailMessageSensitivity'
-import { useMailMessageOpenPgp } from '@/features/openpgp/composables/useMailMessageOpenPgp'
+import { useMailMessageOpenPgp } from '@/features/mail/openpgp/composables/useMailMessageOpenPgp'
 import { useSetMessagesSeenMutation } from '../queries/setMessagesSeen.mutation'
 
 const DETAILS_VISIBLE_STORAGE_KEY = 'aurora_mail_is-message-details-visible'

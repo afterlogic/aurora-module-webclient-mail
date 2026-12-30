@@ -1,9 +1,11 @@
 import { defineAsyncComponent } from 'vue'
 
 import type { DesktopModule } from '@/commons/desktopModules'
+import { registerMailSettingsTabs } from '@/features/mail/registerSettingsTabs'
 import { createMailComposeRoutes } from '@/features/mail-compose/router'
 import { createMailRoutes } from '@/features/mail/router'
 import { registerComposeLeaveGuard } from '@/features/mail-compose/utils/registerComposeLeaveGuard'
+import { registerFilesMailIntegration } from '@/features/mail/registerFilesMailIntegration'
 import { registerMailHeaderItem } from '@/features/mail/registerHeader'
 import { openDebugReport } from '@/features/mail/utils/openDebugReport'
 import { registerMailDebugInfo } from '@/features/mail/utils/registerMailDebugInfo'
@@ -34,6 +36,10 @@ function createRoutes() {
 }
 
 export default {
+  settingsTabs: { order: 20, register: registerMailSettingsTabs },
+  onSettingsMounted() {
+    void prefetchMailAccountsSubEntities()
+  },
   routes: createRoutes,
   newTabRoutes: createRoutes,
   registerRouteGuards: registerComposeLeaveGuard,
@@ -54,6 +60,7 @@ export default {
       registerMailHeaderItem()
       registerMailDebugInfo()
       registerMailWebclientComposeApi(router)
+      registerFilesMailIntegration()
       void prefetchMailAccountsSubEntities()
     }
     registerComposePlugins()

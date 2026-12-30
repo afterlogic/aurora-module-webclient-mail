@@ -1,5 +1,6 @@
 import type { Router } from 'vue-router'
 
+import type { MailWebclientComposeApi } from '@/commons/types/mailComposeApi'
 import { saveContactAsTempFile } from '@/commons/queries/saveContactAsTempFile.mutation'
 import { useSettingsStore } from '@/commons/store'
 import { showError } from '@/commons/composables/useReportPanel'
@@ -186,24 +187,7 @@ export async function sendStorageFilesToComposeMessage(
   return sendStorageFilesToCompose(router, files, accountId)
 }
 
-export interface MailWebclientComposeApi {
-  composeMessageWithData: (data: ComposeRouteData) => Promise<boolean>
-  composeMessageWithAttachments: (files: ComposeAttachmentRouteItem[]) => Promise<boolean>
-  composeMessageToAddresses: (toAddresses: string) => Promise<boolean>
-  sendStorageFilesToCompose: (files: StorageFileForCompose[]) => Promise<boolean>
-  attachContactVCard: (uuid: string, fileName?: string) => Promise<boolean>
-  sendContactVCard: (
-    uuid: string,
-    displayName: string,
-    email: string,
-  ) => Promise<boolean>
-}
-
-declare global {
-  interface Window {
-    MailWebclientComposeApi?: MailWebclientComposeApi
-  }
-}
+export type { MailWebclientComposeApi } from '@/commons/types/mailComposeApi'
 
 export function registerMailWebclientComposeApi(router: Router): void {
   window.MailWebclientComposeApi = {
@@ -214,6 +198,5 @@ export function registerMailWebclientComposeApi(router: Router): void {
     attachContactVCard: (uuid, fileName) => attachContactVCard(router, uuid, { fileName }),
     sendContactVCard: (uuid, displayName, email) =>
       sendContactVCard(router, uuid, displayName, email),
-  }
+  } satisfies MailWebclientComposeApi
 }
-
